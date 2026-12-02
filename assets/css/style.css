@@ -357,11 +357,11 @@ body.ov-open .ov{visibility:visible;clip-path:inset(0 0 0 0);transition:clip-pat
 
 .price__grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px}
 .tower-card,.calc{padding:24px;border-radius:var(--r);background:var(--card);border:1px solid var(--line)}
-.tower-card__head{display:grid;grid-template-columns:58px 1fr 70px;gap:12px;font-size:var(--fs-label);font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);padding:0 10px 12px}
+.tower-card__head{display:grid;grid-template-columns:58px 1fr 104px;gap:12px;font-size:var(--fs-label);font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);padding:0 10px 12px}
 .tower-card__head span:nth-child(2){text-align:left}
 .tower-card__head span:last-child{text-align:right}
 .tower{display:flex;flex-direction:column;gap:4px}
-.fl{display:grid;grid-template-columns:58px 1fr 70px;gap:12px;align-items:center;height:36px;padding:0 10px;border-radius:10px;text-align:left;transition:background .25s}
+.fl{display:grid;grid-template-columns:58px 1fr 104px;gap:12px;align-items:center;height:36px;padding:0 10px;border-radius:10px;text-align:left;transition:background .25s}
 .fl:hover{background:rgba(255,255,255,.04)}
 .fl__n{font-size:var(--fs-small);font-weight:600;color:var(--muted)}
 .fl__bar{position:relative;height:20px;border-radius:6px;background:rgba(255,255,255,.04);overflow:hidden}
@@ -491,3 +491,6 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* price list: old price struck through next to the new one */
+.fl__p s{margin-right:6px;font-weight:500;font-size:.85em;opacity:.5;text-decoration-thickness:1.5px}

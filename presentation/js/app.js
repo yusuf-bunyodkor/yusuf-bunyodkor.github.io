@@ -14,9 +14,9 @@
 
   /* ---------------- price data (from price list) ---------------- */
   const FLOORS = {
-    5: [680, 6320, 70], 6: [670, 6230, 70], 7: [660, 6130, 60], 8: [650, 6040, 60],
-    9: [640, 5950, 50], 10: [630, 5850, 50], 11: [620, 5760, 50], 12: [610, 5670, 40],
-    13: [600, 5580, 40], 14: [590, 5480, 30], 15: [580, 5400, 30], 16: [570, 5300, 20]
+    5: [695, 6460, 80, 700], 6: [685, 6370, 80, 690], 7: [685, 6370, 80, 690], 8: [665, 6180, 70, 670],
+    9: [655, 6090, 70, 660], 10: [645, 5990, 60, 650], 11: [635, 5900, 60, 640], 12: [625, 5800, 50, 630],
+    13: [615, 5720, 50, 620], 14: [605, 5620, 50, 610], 15: [600, 5580, 50, 610], 16: [590, 5480, 50, 600]
   };
 
   /* ---------------- i18n ---------------- */
@@ -338,9 +338,9 @@
   /* ---------------- tower + calculator ---------------- */
   const tower = $('#tower');
   tower.innerHTML = Object.keys(FLOORS).map(Number).sort((a, b) => b - a).map(f => {
-    const [usd, , min] = FLOORS[f];
-    const w = (0.45 + (usd - 570) / 110 * 0.55).toFixed(3);
-    return `<button class="fl" data-floor="${f}"><span class="fl__n">${f}</span><span class="fl__bar"><i style="--w:${w}"></i><u>${min}%</u></span><span class="fl__p">$${usd}</span></button>`;
+    const [usd, , min, old] = FLOORS[f];
+    const w = (min / 80).toFixed(3);
+    return `<button class="fl" data-floor="${f}"><span class="fl__n">${f}</span><span class="fl__bar"><i style="--w:${w}"></i><u>${min}%</u></span><span class="fl__p"><s>$${old}</s>$${usd}</span></button>`;
   }).join('');
   $$('.fl', tower).forEach(b => b.onclick = () => { $('#cFloor').value = b.dataset.floor; calc(); });
 

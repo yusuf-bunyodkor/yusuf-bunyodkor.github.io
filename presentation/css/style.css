@@ -349,7 +349,7 @@ body.menu-open .mcard{transform:none;opacity:1}
 .price__tower{padding:22px;border-radius:24px;border:1px solid var(--line);background:rgba(18,20,23,.6)}
 .tower__head{display:flex;justify-content:space-between;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);padding:0 4px 12px}
 .tower{display:flex;flex-direction:column;gap:4px}
-.fl{display:grid;grid-template-columns:34px 1fr 64px;align-items:center;gap:12px;height:clamp(24px,3.6vh,36px);padding:0 8px;border-radius:8px;transition:background .3s;text-align:left}
+.fl{display:grid;grid-template-columns:34px 1fr 104px;align-items:center;gap:12px;height:clamp(24px,3.6vh,36px);padding:0 8px;border-radius:8px;transition:background .3s;text-align:left}
 .fl:hover{background:rgba(242,235,221,.05)}
 .fl__n{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .fl__bar{height:100%;max-height:18px;border-radius:4px;background:rgba(242,235,221,.08);position:relative;overflow:hidden}
@@ -659,3 +659,6 @@ em{font-style:normal;font-weight:inherit;color:var(--gold)}
 
 /* hero eyebrow over the photo stays legible */
 .s-hero .eyebrow,.s-hero .lead{text-shadow:0 1px 14px rgba(0,0,0,.85)}
+
+/* price list: old price struck through next to the new one */
+.fl__p s{margin-right:6px;font-weight:500;font-size:.85em;opacity:.5;text-decoration-thickness:1.5px}
