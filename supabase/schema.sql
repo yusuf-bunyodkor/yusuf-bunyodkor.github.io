@@ -68,6 +68,12 @@ create table if not exists public.listings (
   constraint rent_has_period check ((deal = 'rent') = (price_period is not null)),
   constraint floor_in_house  check (floor is null or floors_total is null or floor <= floors_total)
 );
+-- удобства: только из этого списка, подписи на двух языках лежат в catalog/js/i18n.js
+alter table public.listings add column if not exists features text[] not null default '{}';
+alter table public.listings drop constraint if exists known_features;
+alter table public.listings add constraint known_features check (cardinality(features) <= 40 and features <@ array[
+  'balcony','lift','parking','security','furniture','appliances','heating','ac','internet','hotwater','gas','water','power','bath2','view','yard','garden','entrance','showcase','road','fence',
+  'school','kinder','market','clinic','park','transport','docs','installment','bargain','exchange','longterm','family']);
 create index if not exists listings_feed   on public.listings(status, created_at desc);
 create index if not exists listings_seller on public.listings(seller_id);
 
@@ -223,8 +229,8 @@ revoke all on public.profiles, public.seller_requests, public.listings, public.c
 grant select on public.catalog to anon, authenticated;
 grant select on public.profiles, public.listings to authenticated;
 grant update (full_name, phone) on public.profiles to authenticated;
-grant insert (deal, kind, title, description, city, address, price, currency, price_period, rooms, area, floor, floors_total, condition, photos, status) on public.listings to authenticated;
-grant update (deal, kind, title, description, city, address, price, currency, price_period, rooms, area, floor, floors_total, condition, photos, status) on public.listings to authenticated;
+grant insert (deal, kind, title, description, city, address, price, currency, price_period, rooms, area, floor, floors_total, condition, photos, features, status) on public.listings to authenticated;
+grant update (deal, kind, title, description, city, address, price, currency, price_period, rooms, area, floor, floors_total, condition, photos, features, status) on public.listings to authenticated;
 grant delete on public.listings to authenticated;
 
 drop policy if exists own_profile_read on public.profiles;

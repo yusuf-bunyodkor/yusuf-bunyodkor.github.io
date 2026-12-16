@@ -662,3 +662,8 @@ em{font-style:normal;font-weight:inherit;color:var(--gold)}
 
 /* price list: old price struck through next to the new one */
 .fl__p s{margin-right:6px;font-weight:500;font-size:.85em;opacity:.5;text-decoration-thickness:1.5px}
+
+/* ссылка на каталог недвижимости */
+.cat-link{display:inline-flex;align-items:center;height:42px;padding:0 20px;border-radius:99px;background:var(--gold);color:var(--ink);font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:none;transition:background .3s}
+.cat-link:hover{background:var(--ivory)}
+.menu__head{display:flex;align-items:center;justify-content:space-between;gap:16px}

@@ -1,6 +1,6 @@
 // Каталог недвижимости: страницы, формы, действия.
 import { mode } from './config.js';
-import { t, getLang, setLang, CITIES, cityName, cityByName } from './i18n.js';
+import { t, getLang, setLang, CITIES, cityName, cityByName, featGroups, autoTitle, autoText } from './i18n.js?v=2';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -87,9 +87,9 @@ document.addEventListener('scroll', e => {
 /* ---------------- шапка ---------------- */
 function drawHead() {
   const link = (h, k) => `<a href="#${h}">${t(k)}</a>`;
-  const seller = me?.profile.seller_status === 'approved';
+  const seller = me?.admin || me?.profile.seller_status === 'approved';
   $('#head').innerHTML = `
-    <a class="brand" href="../" aria-label="${t('home')}"><span class="brand__mark"><img src="../assets/logo/mark-small-white.svg" alt="" width="24" height="25"></span><span class="brand__txt"><b>Юсуф Бунёдкор</b><small>${t('catalog')}</small></span></a>
+    <a class="brand" href="../" aria-label="${t('home')}"><span class="brand__mark"><img src="../assets/logo/mark-small-gold.svg" alt="" width="34" height="35"></span><span class="brand__txt"><b><i>Юсуф</i> Бунёдкор</b><small>${t('catalog')}</small></span></a>
     <div class="head__r">
       <div class="lang" role="group" aria-label="Language">${[['tg', 'TJ'], ['ru', 'RU']].map(([l, n]) => `<button data-act="lang" data-l="${l}" aria-pressed="${getLang() === l}">${n}</button>`).join('')}</div>
       ${mode === 'off' ? '' : `<a class="btn btn--accent btn--sm" href="#/new">${ico('plus')}<span>${t('add')}</span></a>
@@ -130,7 +130,7 @@ function pageCatalog(qs) {
   filter = readFilter(qs);
   const f = filter, range = (k, label) => `<div class="pair"><input name="${k}Min" type="number" min="0" inputmode="decimal" placeholder="${t('from')}" aria-label="${label} ${t('from')}" value="${f[k + 'Min'] || ''}"><input name="${k}Max" type="number" min="0" inputmode="decimal" placeholder="${t('to')}" aria-label="${label} ${t('to')}" value="${f[k + 'Max'] || ''}"></div>`;
   view.innerHTML = `
-    <div class="hero"><h1>${t('h1')}</h1><p>${t('h1sub')}</p></div>
+    <div class="hero"><img src="../assets/img/night.webp" alt=""><p class="eyebrow">${t('heroTop')}</p><h1>${t('h1').replace(' ', ' <em>')}</em></h1><p>${t('h1sub')}</p></div>
     <form id="filter" class="cat" novalidate>
       <div class="bar">
         ${radios('deal', [['', t('all')], ['sale', t('sale')], ['rent', t('rent')]], f.deal)}
@@ -212,6 +212,7 @@ async function pageItem(id) {
     <section class="item__t"><h2>${t('details')}</h2><dl>
       ${row('kind', t(l.kind))}${row('rooms', l.rooms)}${row('area', num(l.area))}${row('floor', l.floor != null && `${l.floor}${l.floors_total ? ' / ' + l.floors_total : ''}`)}${row('condition', l.condition && t(l.condition))}
       ${l.deal === 'sale' ? row('perM2', money({ price: Math.round(l.price / l.area), currency: l.currency })) : ''}${row('published', date(l.created_at))}</dl>
+      ${l.features?.length ? `<h2>${t('feH')}</h2><ul class="feats">${l.features.map(x => `<li>${ico('check')}${esc(t('f_' + x))}</li>`).join('')}</ul>` : ''}
       <h2>${t('about')}</h2><p class="desc">${esc(l.description)}</p></section></div></div>`;
   view.item = l;
 }
@@ -315,21 +316,22 @@ const needLogin = () => { view.innerHTML = emptyBox(t('needLogin'), '', `<button
 function pageSeller() {
   if (!me) return needLogin();
   const s = me.profile.seller_status, why = me.profile.seller_note ? `<p><b>${t('reason')}:</b> ${esc(me.profile.seller_note)}</p>` : '';
-  if (s === 'approved') { location.replace('#/new'); return; }
+  if (s === 'approved' || me.admin) { location.replace('#/new'); return; }
   const status = { pending: ['stPending', 'stPendingSub'], banned: ['stBanned', 'stBannedSub'], rejected: ['stRejected', 'stRejectedSub'] }[s];
   view.innerHTML = `<div class="narrow"><h1>${t('sellH')}</h1><p class="lead">${t('sellSub')}</p>
     ${status ? `<div class="state state--${s}"><h2>${t(status[0])}</h2><p>${t(status[1])}</p>${why}</div>` : ''}
     ${s === 'pending' || s === 'banned' ? '' : `<ul class="rules">${[1, 2, 3].map(n => `<li>${ico('check')}${t('rule' + n)}</li>`).join('')}</ul>
     <form id="req" class="panel" novalidate>
       <label class="fld"><span>${t('city')}</span><select name="city">${CITIES.map(c => opt(c[0], cityName(c[0]), 'Ваҳдат')).join('')}</select><em class="err" hidden></em></label>
-      <label class="fld"><span>${t('aboutYou')}</span><textarea name="about" rows="4" maxlength="1000" placeholder="${t('aboutPh')}"></textarea><em class="err" hidden></em></label>
+      <div class="fld"><span>${t('aboutYou')}</span><div class="chips">${[1, 2, 3, 4].map(n => `<label><input type="checkbox" name="who" value="${t('who' + n)}"><span>${t('who' + n)}</span></label>`).join('')}</div><em class="err" hidden></em></div>
+      <label class="fld"><span>${t('whoMore')}</span><textarea name="about" rows="3" maxlength="800" placeholder="${t('aboutPh')}"></textarea></label>
       <button class="btn btn--accent">${t('send')}</button></form>`}</div>`;
   const f = $('#req'); if (!f) return;
   f.onsubmit = e => {
     e.preventDefault();
     if (!me.profile.phone || !me.profile.full_name) { toast(t('eProfile'), true); editProfile(); return; }
-    const about = f.about.value.trim();
-    if (check(f, [['about', about.length < 10, 'eShort']])) busy(e.submitter, async () => { await api.requestSeller(f.city.value, about); me = await api.reloadUser(); drawHead(); pageSeller(); scrollTo(0, 0); });
+    const about = [$$('[name=who]:checked', f).map(x => x.value).join('; '), f.about.value.trim()].filter(Boolean).join('\n');
+    if (check(f, [['who', about.length < 10, 'eWho']])) busy(e.submitter, async () => { await api.requestSeller(f.city.value, about); me = await api.reloadUser(); drawHead(); pageSeller(); scrollTo(0, 0); });
   };
 }
 
@@ -350,49 +352,104 @@ async function shrink(file) {
 }
 async function pageForm(id) {
   if (!me) return needLogin();
-  if (me.profile.seller_status !== 'approved') { location.replace('#/seller'); return; }
   const my = ++seq;
-  let l = { deal: 'sale', kind: 'apartment', city: 'Ваҳдат', currency: 'TJS', photos: [] };
+  if (me.profile.seller_status !== 'approved') {
+    if (!me.admin) { location.replace('#/seller'); return; }
+    await api.setSeller(me.id, 'approved'); me = await api.reloadUser(); drawHead();   // владельцу заявка самому себе не нужна
+    if (my !== seq) return;
+  }
+  let l = { deal: 'sale', kind: 'apartment', city: 'Ваҳдат', currency: 'USD', photos: [], features: [] }, restored = false;
+  const DRAFT = 'yb-draft-' + me.id;
   if (id) {
     l = await api.get(id).catch(() => null);
     if (my !== seq) return;
     if (!l || l.seller_id !== me.id) { view.innerHTML = emptyBox(t('notFound'), ''); return; }
-  }
-  const n = (name, label, attrs = '') => field(name, label, `type="number" inputmode="decimal" value="${l[name] ?? ''}" ${attrs}`);
-  view.innerHTML = `<div class="narrow narrow--w"><h1>${t(id ? 'editH' : 'newH')}</h1><form id="obj" novalidate>
-    <section class="panel"><h2>${t('photos')}</h2><p class="hint">${t('photosHint')}</p>
+    l.features ??= [];
+  } else try { const d = JSON.parse(localStorage.getItem(DRAFT)); if (d) { l = { ...l, ...d, photos: [] }; restored = true; } } catch { /* нет доступа */ }
+  const H = (n, k) => `<h2><i>0${n}</i>${t(k)}</h2>`;
+  const n = (name, label, attrs = '', unit = '') => `<label class="fld"><span>${label}</span><span class="unit"><input name="${name}" type="text" inputmode="decimal" autocomplete="off" value="${l[name] != null ? num(l[name]) : ''}" ${attrs}>${unit ? `<b>${unit}</b>` : ''}</span><em class="err" hidden></em></label>`;
+  const roomList = [1, 2, 3, 4, 5, 6, 7, 8]; if (l.rooms > 8) roomList.push(l.rooms);
+  view.innerHTML = `<div class="make"><h1>${t(id ? 'editH' : 'newH')}</h1>${id ? '' : `<p class="lead">${t('newSub')}</p>`}<form id="obj" novalidate>
+    <section class="panel">${H(1, 'what')}<div class="fld"><span>${t('deal')}</span>${radios('deal', [['sale', t('sale')], ['rent', t('rent')]], l.deal)}</div>
+      <div class="fld"><span>${t('kind')}</span>${radios('kind', KINDS.map(k => [k, t(k)]), l.kind, 'chips')}</div></section>
+    <section class="panel">${H(2, 'photos')}<p class="hint">${t('photosHint')}</p>
       <div class="fld"><label class="drop" id="drop">${ico('photo')}<b>${t('drop')}</b><input type="file" name="files" accept="image/*" multiple></label><em class="err" hidden></em></div><div class="ph" id="ph"></div></section>
-    <section class="panel"><h2>${t('main')}</h2>
-      <div class="fld"><span>${t('deal')}</span>${radios('deal', [['sale', t('sale')], ['rent', t('rent')]], l.deal)}</div>
-      <div class="fld"><span>${t('kind')}</span>${radios('kind', KINDS.map(k => [k, t(k)]), l.kind, 'chips')}</div>
+    <section class="panel">${H(3, 'params')}
+      <div class="fld" data-for="rooms"><span>${t('rooms')}</span>${radios('rooms', roomList.map(x => [x, x]), l.rooms, 'chips')}<em class="err" hidden></em></div>
+      <div class="cols">${n('area', t('area').replace(', м²', ''), 'placeholder="65"', 'м²')}<div data-for="floor">${n('floor', t('floor'), 'placeholder="9"')}</div><div data-for="floor">${n('floors_total', t('floorsTotal'), 'placeholder="16"')}</div></div>
+      <div class="fld" data-for="cond"><span>${t('condition')}</span>${radios('condition', CONDS.map(c => [c, t(c)]), l.condition, 'chips')}</div></section>
+    <section class="panel">${H(4, 'where')}<div class="cols"><label class="fld"><span>${t('city')}</span><select name="city">${CITIES.map(c => opt(c[0], cityName(c[0]), l.city)).join('')}</select></label>${field('address', t('address'), `maxlength="160" placeholder="${t('addressPh')}" value="${esc(l.address)}"`)}</div></section>
+    <section class="panel">${H(5, 'price')}<div class="cols">${n('price', t('price'), 'placeholder="42 500"')}<div class="fld"><span>&nbsp;</span>${radios('currency', [['USD', '$'], ['TJS', 'сомонӣ']], l.currency)}</div><div class="fld" data-for="rent"><span>${t('period')}</span>${radios('price_period', [['month', t('month')], ['day', t('day')]], l.price_period || 'month')}</div></div><p class="hint" id="perM"></p></section>
+    <section class="panel">${H(6, 'feH')}<div id="feats" class="panel__f"></div></section>
+    <section class="panel">${H(7, 'textH')}<p class="hint">${t('autoHint')}</p>
       ${field('title', t('title'), `maxlength="90" placeholder="${t('titlePh')}" value="${esc(l.title)}"`)}
-      <label class="fld"><span>${t('about')}</span><textarea name="description" rows="6" maxlength="4000" placeholder="${t('descPh')}">${esc(l.description)}</textarea><em class="err" hidden></em></label></section>
-    <section class="panel"><h2>${t('details')}</h2><div class="cols">${n('area', t('area'), 'min="1" step="0.1"')}<div data-for="rooms">${n('rooms', t('rooms'), 'min="1" max="50"')}</div><div data-for="floor">${n('floor', t('floor'), 'min="-3" max="200"')}</div><div data-for="floor">${n('floors_total', t('floorsTotal'), 'min="1" max="200"')}</div>
-      <label class="fld" data-for="cond"><span>${t('condition')}</span><select name="condition">${opt('', '—', l.condition)}${CONDS.map(c => opt(c, t(c), l.condition)).join('')}</select><em class="err" hidden></em></label></div></section>
-    <section class="panel"><h2>${t('where')}</h2><div class="cols"><label class="fld"><span>${t('city')}</span><select name="city">${CITIES.map(c => opt(c[0], cityName(c[0]), l.city)).join('')}</select><em class="err" hidden></em></label>${field('address', t('address'), `maxlength="160" placeholder="${t('addressPh')}" value="${esc(l.address)}"`)}</div></section>
-    <section class="panel"><h2>${t('price')}</h2><div class="cols">${n('price', t('price'), 'min="1"')}<div class="fld"><span>&nbsp;</span>${radios('currency', [['TJS', 'сомонӣ'], ['USD', '$']], l.currency)}</div><div class="fld" data-for="rent"><span>${t('period')}</span>${radios('price_period', [['month', t('month')], ['day', t('day')]], l.price_period || 'month')}</div></div>
+      <div class="fld"><div class="fld__r"><span class="lbl">${t('about')}</span><button type="button" class="link" id="redo">${t('autoDo')}</button></div><textarea name="description" rows="11" maxlength="4000" aria-label="${t('about')}">${esc(l.description)}</textarea><small id="len"></small><em class="err" hidden></em></div>
       <p class="hint">${t('phoneShown')}: <b data-myphone>${esc(fmtPhone(me.profile.phone))}</b> <button type="button" class="link" data-act="profile">${t('change')}</button></p></section>
-    <div class="pub"><button class="btn btn--accent">${t(id ? 'save' : 'publish')}</button></div></form></div>`;
-  const form = $('#obj'), box = $('#ph');
-  let pics = l.photos.map(path => ({ path, url: api.thumb(path) }));   // {path} — уже в хранилище, {file} — новое
+    <div class="pub"><p id="left" aria-live="polite"></p><button class="btn btn--accent">${t(id ? 'save' : 'publish')}</button></div></form>
+    <aside class="prev"><p class="eyebrow">${t('preview')}</p><div id="prev"></div><ul class="todo" id="todo"></ul></aside></div>`;
+  const form = $('#obj'), box = $('#ph'), el = form.elements;
+  let pics = l.photos.map(path => ({ path, url: api.thumb(path) }));   // {path} — уже в хранилище, {data} — новое
+  const feats = new Set(l.features);
+  // текст составляется сам, пока человек не начал писать своё
+  const auto = restored ? { title: l.autoT, description: l.autoD } : { title: !l.title, description: !l.description };
+
+  const read = () => {
+    const k = el.kind.value, on = { rooms: HAS_ROOMS.includes(k), floor: HAS_FLOOR.includes(k), cond: !NO_COND.includes(k), rent: el.deal.value === 'rent' };
+    const v = x => el[x].value.trim(), nn = (x, use = true) => { const s = v(x).replace(/\s/g, '').replace(',', '.'); return use && s ? Number(s) : null; };
+    const g = featGroups(k, v('deal')), allowed = [...g.feats, ...g.near, ...g.terms];
+    return { on, row: {
+      deal: v('deal'), kind: k, title: v('title'), description: v('description'), city: v('city'), address: v('address') || null, price: nn('price'), currency: v('currency'),
+      price_period: on.rent ? v('price_period') : null, rooms: nn('rooms', on.rooms), area: nn('area'), floor: nn('floor', on.floor), floors_total: nn('floors_total', on.floor), condition: on.cond ? v('condition') || null : null,
+      features: allowed.filter(x => feats.has(x)),
+    } };
+  };
+  let shownFor = '';
+  const sync = () => {
+    const { on, row } = read();
+    $$('[data-for]', form).forEach(e => { e.hidden = !on[e.dataset.for]; });
+    if (shownFor !== row.kind + row.deal) {
+      shownFor = row.kind + row.deal;
+      $('#feats').innerHTML = Object.entries(featGroups(row.kind, row.deal)).map(([g, list]) => `<div class="fld"><span>${t(g)}</span><div class="chips">${list.map(x => `<label><input type="checkbox" data-feat="${x}" ${feats.has(x) ? 'checked' : ''}><span>${t('f_' + x)}</span></label>`).join('')}</div></div>`).join('');
+    }
+    if (auto.title) el.title.value = row.title = row.area ? autoTitle(row) : '';
+    if (auto.description) el.description.value = row.description = row.area ? autoText(row) : '';
+    $('#len').textContent = `${el.description.value.length} / 4000`;
+    $('#perM').textContent = row.price > 0 && row.area > 0 && !on.rent ? `${t('perM2')}: ${money({ price: Math.round(row.price / row.area), currency: row.currency })}` : '';
+    const todo = [['photos', pics.length], ['params', row.area > 0 && (!on.rooms || row.rooms)], ['price', row.price > 0], ['textH', row.title && row.description]];
+    $('#todo').innerHTML = todo.map(([k, ok]) => `<li class="${ok ? 'is-ok' : ''}">${t(k)}</li>`).join('');
+    const miss = todo.filter(x => !x[1]).map(x => t(x[0]).toLowerCase());
+    $('#left').textContent = miss.length ? `${t('left')}: ${miss.join(', ')}` : t('ready');
+    $('#prev').innerHTML = `<article class="card"><div class="card__img">${pics[0] ? `<img src="${esc(pics[0].url)}" alt="">` : ico('photo')}</div><span class="tag tag--${row.deal}">${t(row.deal)}</span><div class="card__b"><b class="card__p">${row.price > 0 ? money(row) : '—'}</b><h3>${esc(row.title || t('title'))}</h3><p class="card__d">${esc(row.description)}</p><span class="card__f">${(row.area ? facts(row) : []).map(x => `<i>${esc(x)}</i>`).join('')}</span><span class="card__c">${ico('pin')}${esc(cityName(row.city))}</span></div></article>`;
+    if (!id) try { localStorage.setItem(DRAFT, JSON.stringify({ ...row, autoT: auto.title, autoD: auto.description })); } catch { /* нет доступа */ }
+  };
   const draw = () => {
     box.innerHTML = pics.map((p, i) => `<figure draggable="true" data-i="${i}"><img src="${esc(p.url)}" alt="">${i ? '' : `<figcaption>${t('cover')}</figcaption>`}<div><button type="button" class="round" data-p="-1" ${i ? '' : 'disabled'} aria-label="${t('prev')}">${ico('left')}</button><button type="button" class="round" data-p="1" ${i < pics.length - 1 ? '' : 'disabled'} aria-label="${t('next')}">${ico('right')}</button><button type="button" class="round" data-p="0" aria-label="${t('del')}">${ico('x')}</button></div></figure>`).join('');
+    sync();
   };
   const move = (from, to) => { pics.splice(to, 0, pics.splice(from, 1)[0]); draw(); };
   const addFiles = async files => {
     for (const f of files) {
       if (pics.length >= MAX_PHOTOS) { toast(t('photosHint'), true); break; }
-      try { const data = await shrink(f); pics.push({ data, url: URL.createObjectURL(data.small) }); draw(); } catch { toast(`${t('eImg')} ${f.name}`, true); }
+      try { const data = await shrink(f); if (!form.isConnected) return; pics.push({ data, url: URL.createObjectURL(data.small) }); draw(); } catch { toast(`${t('eImg')} ${f.name}`, true); }
     }
     if (pics.length) { const b = $('#drop').closest('.fld'); b.classList.remove('is-bad'); $('.err', b).hidden = true; }
   };
-  const sync = () => {
-    const k = form.elements.kind.value, on = { rooms: HAS_ROOMS.includes(k), floor: HAS_FLOOR.includes(k), cond: !NO_COND.includes(k), rent: form.elements.deal.value === 'rent' };
-    $$('[data-for]', form).forEach(e => { e.hidden = !on[e.dataset.for]; });
-    return on;
-  };
-  draw(); sync();
-  form.addEventListener('change', e => { if (e.target.name === 'files') { const files = [...e.target.files]; e.target.value = ''; addFiles(files); } else sync(); });
+  draw();
+  if (restored && l.area) toast(t('draft'));
+  form.addEventListener('input', e => {
+    const f = e.target;
+    if (f.name === 'files') return;
+    if (f.name in auto) auto[f.name] = !f.value.trim();       // стёрли всё — снова составляем сами
+    if (f.dataset.feat) feats[f.checked ? 'add' : 'delete'](f.dataset.feat);
+    if (f.inputMode === 'decimal') { const clean = f.value.replace(/[^\d.,\-\s]/g, ''); if (clean !== f.value) f.value = clean; }
+    if (!auto[f.name]) sync();                                 // пустое поле заполним, когда из него выйдут
+  });
+  form.addEventListener('focusout', e => {
+    if (e.target.name in auto) { sync(); return; }
+    if (['price', 'area'].includes(e.target.name)) { const x = read().row[e.target.name]; if (x > 0) e.target.value = num(x); }
+  });
+  form.addEventListener('change', e => { if (e.target.name === 'files') { const files = [...e.target.files]; e.target.value = ''; addFiles(files); } });
+  $('#redo').onclick = () => { auto.title = auto.description = true; sync(); };
   box.addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; const i = +b.closest('figure').dataset.i, d = +b.dataset.p; if (d) move(i, i + d); else { pics.splice(i, 1); draw(); } });
   let drag = null;
   box.addEventListener('dragstart', e => { drag = +e.target.closest('figure').dataset.i; });
@@ -406,14 +463,13 @@ async function pageForm(id) {
   });
   form.onsubmit = e => {
     e.preventDefault();
-    const on = sync(), v = k => form.elements[k].value.trim(), nn = (k, use = true) => (use && v(k) ? Number(v(k)) : null);
-    const row = {
-      deal: v('deal'), kind: v('kind'), title: v('title'), description: v('description'), city: v('city'), address: v('address') || null, price: nn('price'), currency: v('currency'),
-      price_period: on.rent ? v('price_period') : null, rooms: nn('rooms', on.rooms), area: nn('area'), floor: nn('floor', on.floor), floors_total: nn('floors_total', on.floor), condition: on.cond ? v('condition') || null : null,
-    };
-    const int = (x, a, b) => x === null || (Number.isInteger(x) && x >= a && x <= b);
-    if (!check(form, [['files', !pics.length, 'ePhoto'], ['title', row.title.length < 5, 'eShort'], ['description', row.description.length < 20, 'eShort'], ['area', !(row.area > 0), 'eReq'], ['rooms', on.rooms && (!row.rooms || !int(row.rooms, 1, 50)), 'eReq'],
+    if (!me.profile.phone || !me.profile.full_name) { toast(t('eProfile'), true); editProfile(); return; }
+    const { on, row } = read(), int = (x, a, b) => x === null || (Number.isInteger(x) && x >= a && x <= b);
+    if (!check(form, [['files', !pics.length, 'ePhoto'], ['rooms', on.rooms && !row.rooms, 'eReq'], ['area', !(row.area > 0), 'eReq'],
       ['floor', !int(row.floor, -3, 200) || (row.floor !== null && row.floors_total !== null && row.floor > row.floors_total), 'eFloor'], ['floors_total', !int(row.floors_total, 1, 200), 'eReq'], ['price', !(row.price > 0), 'eReq']])) return;
+    // короткий текст не ошибка: дополняем его сами
+    if (row.title.length < 5) row.title = autoTitle(row);
+    if (row.description.length < 20) row.description = [row.description, autoText(row)].filter(Boolean).join('\n\n');
     const btn = e.submitter || $('.pub button', form), label = btn.textContent;
     busy(btn, async () => {
       try {
@@ -421,6 +477,7 @@ async function pageForm(id) {
         for (const p of fresh) { btn.textContent = `${t('uploading')} ${++done}/${fresh.length}`; p.path = await api.upload(me.id, p.data); }   // при сбое загруженные не теряются
         row.photos = pics.map(p => p.path);
         const newId = await api.save(row, id);
+        try { localStorage.removeItem(DRAFT); } catch { /* нет доступа */ }
         await api.dropPhotos(l.photos.filter(p => !row.photos.includes(p))).catch(() => {});
         pics.forEach(p => p.data && URL.revokeObjectURL(p.url));
         toast(t(id ? 'saved' : 'published')); location.hash = '#/item/' + newId;
