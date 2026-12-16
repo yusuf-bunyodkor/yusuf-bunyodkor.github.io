@@ -1,7 +1,7 @@
 -- ============================================================
 -- Каталог недвижимости: схема базы для Supabase.
 -- Выполнить один раз: Supabase → SQL Editor → вставить файл целиком → Run.
--- Повторный запуск безопасен. После него выполнить setup.sql (почта админа).
+-- Повторный запуск безопасен. После него выполнить mail.sql (письма) и setup.sql (почта админа).
 --
 -- Кто что может:
 --   гость     — смотреть каталог, фильтровать, видеть номер продавца, звонить
@@ -93,19 +93,7 @@ language sql stable security definer set search_path = '' as $$
   select coalesce((select value::numeric from private.settings where key = 'usd_rate'), 9.3)
 $$;
 
--- ---------- письма (через Google Apps Script, см. docs/mail-script.gs) ----------
-create or replace function private.notify(recipient text, subject text, body text) returns void
-language plpgsql security definer set search_path = '' as $$
-declare url text; secret text;
-begin
-  select value into url    from private.settings where key = 'mail_url';
-  select value into secret from private.settings where key = 'mail_secret';
-  if url is null or secret is null or recipient is null then return; end if;
-  perform net.http_post(url := url, body := jsonb_build_object(
-    'secret', secret, 'to', recipient, 'subject', subject, 'body', body));
-exception when others then
-  raise warning 'notify failed: %', sqlerrm;   -- письмо не должно ломать заявку
-end $$;
+-- Письма: private.notify создаётся в mail.sql. Его нужно выполнить сразу после этого файла.
 
 -- ---------- триггеры ----------
 create or replace function private.on_new_user() returns trigger
