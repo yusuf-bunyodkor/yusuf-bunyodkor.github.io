@@ -1,7 +1,7 @@
 // Ключи проекта Supabase (Project Settings → API). Оба значения публичные: права проверяет база.
 // Сюда НЕЛЬЗЯ вставлять ключ service_role / secret.
-export const SUPABASE_URL = '';
-export const SUPABASE_KEY = '';   // publishable key (sb_publishable_… или anon)
+export const SUPABASE_URL = 'https://xtobucqljkrnrzpyzauy.supabase.co';
+export const SUPABASE_KEY = 'sb_publishable_8eS3Rvc5Naog6JI1AD6N9w_Sv5mDwxu';   // publishable key (sb_publishable_… или anon)
 
 export const configured = Boolean(SUPABASE_URL && SUPABASE_KEY);
 const local = ['localhost', '127.0.0.1'].includes(location.hostname);
