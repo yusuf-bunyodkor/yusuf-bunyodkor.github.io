@@ -18,18 +18,16 @@
    - Authorized redirect URIs: адрес из Supabase (**Providers → Google → Callback URL**).
 3. Client ID и Client Secret вставьте в Supabase → **Providers → Google** → включить → Save.
 
-## 3. Письма о заявках
-1. https://script.google.com → новый проект → вставьте `docs/mail-script.gs`, впишите свой секрет (от 20 символов).
-2. Выберите функцию `test` → **Run** → разрешите отправку. Должно прийти тестовое письмо.
-3. **Deploy → New deployment → Web app**: Execute as **Me**, Who has access **Anyone** → скопируйте адрес `…/exec`.
-4. Заполните `supabase/setup.sql` (почта админа, адрес, тот же секрет) и выполните в **SQL Editor**.
+## 3. Письма (заявки и регистрация)
+Паролей и секретов здесь нет: база передаёт скрипту одноразовый номер, скрипт забирает по нему письмо.
+1. **SQL Editor** → выполните `supabase/mail.sql`.
+2. https://script.google.com → новый проект → вставьте `docs/mail-script.gs` → сохраните.
+3. Выберите функцию `test` → **Выполнить** → разрешите доступ. Должно прийти письмо «Каталог: проверка».
+4. **Начать развертывание → Новое → Веб-приложение**: запуск от **моего имени**, доступ **Все** → скопируйте адрес `…/exec`.
+5. Заполните `supabase/setup.sql` (почта админа и адрес) и выполните в **SQL Editor**.
+6. **Authentication → Auth Hooks → Add hook → Send Email**: Postgres, схема `public`, функция `send_auth_email`. Без этого регистрация по почте не работает.
 
-## 4. Письма для регистрации по почте
-Без этого шага регистрация по почте работать не будет (вход через Google будет): встроенная почта Supabase отправляет только участникам проекта.
-1. В Google-аккаунте включите двухэтапную проверку и создайте **пароль приложения**: https://myaccount.google.com/apppasswords
-2. Supabase → **Authentication → Emails → SMTP Settings**: host `smtp.gmail.com`, port `465`, username и sender — ваша почта, password — пароль приложения.
-
-## 5. Ключи в сайт
+## 4. Ключи в сайт
 Supabase → **Project Settings → API Keys**: Project URL и **publishable** key → в `catalog/js/config.js`.
 Эти два значения публичные. Ключ `secret` / `service_role` в сайт вставлять нельзя.
 
