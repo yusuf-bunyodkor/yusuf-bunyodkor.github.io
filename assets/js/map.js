@@ -13,7 +13,7 @@
   const MOBILE = matchMedia('(max-width:760px), (pointer:coarse)').matches;
 
   const TILT = 0.58, HZ = 0.9, FLOOR = 3.3, SITE_H = 16 * FLOOR + 3, VIEW_R = MOBILE ? 235 : 300;
-  const ACCENT = '255,106,42';
+  const ACCENT = '216,183,121';
   const baseRot = -Math.atan2(D.axis[1], D.axis[0]) + 0.32;
   const st = { rot: baseRot - 0.85, zoom: 0.82, active: 'school', dash: 0 };
 
@@ -67,8 +67,8 @@
         }
         ctx.stroke();
       } else {
-        ctx.fillStyle = w.lit ? '#202026' : '#1a1a1f'; ctx.fill();
-        ctx.strokeStyle = 'rgba(255,255,255,.13)'; ctx.lineWidth = 0.8; ctx.stroke();
+        ctx.fillStyle = w.lit ? '#1f2226' : '#191c20'; ctx.fill();
+        ctx.strokeStyle = 'rgba(242,235,221,.13)'; ctx.lineWidth = 0.8; ctx.stroke();
       }
     }
     pathPoly(top);
@@ -76,10 +76,10 @@
       ctx.save();
       if (!MOBILE) { ctx.shadowColor = `rgba(${ACCENT},.8)`; ctx.shadowBlur = 24; }
       ctx.fillStyle = `rgba(${ACCENT},.55)`; ctx.fill(); ctx.restore();
-      ctx.strokeStyle = '#ffb27a'; ctx.lineWidth = 1.4; ctx.stroke();
+      ctx.strokeStyle = '#f0dcb4'; ctx.lineWidth = 1.4; ctx.stroke();
     } else {
-      ctx.fillStyle = '#26262d'; ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,.26)'; ctx.lineWidth = 0.8; ctx.stroke();
+      ctx.fillStyle = '#262a2f'; ctx.fill();
+      ctx.strokeStyle = 'rgba(242,235,221,.26)'; ctx.lineWidth = 0.8; ctx.stroke();
     }
   }
 
@@ -94,10 +94,10 @@
     ctx.save();
     pathPoly(disc);
     const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, 330 * scale);
-    g.addColorStop(0, 'rgba(255,255,255,.035)'); g.addColorStop(1, 'rgba(255,255,255,.008)');
+    g.addColorStop(0, 'rgba(242,235,221,.035)'); g.addColorStop(1, 'rgba(242,235,221,.008)');
     ctx.fillStyle = g; ctx.fill();
     ctx.clip();
-    ctx.strokeStyle = 'rgba(255,255,255,.04)'; ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(242,235,221,.04)'; ctx.lineWidth = 1;
     ctx.beginPath();
     for (let v = -330; v <= 330; v += 30) {
       let a = project(v, -330, 0), b = project(v, 330, 0); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]);
@@ -120,7 +120,7 @@
       ctx.strokeStyle = r.w >= 20 ? '#2b2b31' : '#25252b';
       ctx.lineWidth = Math.max(1, r.w * scale * 0.82); ctx.stroke();
     }
-    ctx.setLineDash([6, 8]); ctx.strokeStyle = 'rgba(255,255,255,.2)'; ctx.lineWidth = 1;
+    ctx.setLineDash([6, 8]); ctx.strokeStyle = 'rgba(242,235,221,.2)'; ctx.lineWidth = 1;
     for (const r of D.r) {
       if (r.w < 20) continue;
       ctx.beginPath();
@@ -136,7 +136,7 @@
       const c = Math.cos(st.rot), s = Math.sin(st.rot);
       const lp = project(-rr * s, -rr * c, 0); // point of the ring closest to the viewer
       ctx.font = '600 11px Montserrat, sans-serif'; ctx.textAlign = 'center';
-      ctx.fillStyle = 'rgba(255,170,120,.85)'; ctx.fillText(rr + ' м', lp[0], Math.min(lp[1] - 6, H - 14));
+      ctx.fillStyle = 'rgba(232,208,160,.85)'; ctx.fillText(rr + ' м', lp[0], Math.min(lp[1] - 6, H - 14));
     }
 
     // route to the active place
@@ -183,7 +183,7 @@
       if (hidden) continue;
       placed.push(bx);
       ctx.beginPath(); ctx.moveTo(g0[0], g0[1]); ctx.lineTo(x, y);
-      ctx.strokeStyle = on ? `rgba(${ACCENT},.9)` : 'rgba(255,255,255,.35)'; ctx.lineWidth = 1; ctx.stroke();
+      ctx.strokeStyle = on ? `rgba(${ACCENT},.9)` : 'rgba(242,235,221,.35)'; ctx.lineWidth = 1; ctx.stroke();
       if (pin.k !== 'site') { ctx.beginPath(); ctx.arc(g0[0], g0[1], 2.6, 0, Math.PI * 2); ctx.fillStyle = on ? `rgb(${ACCENT})` : '#fff'; ctx.fill(); }
     }
 
@@ -200,7 +200,7 @@
     pins = [];
     const site = document.createElement('div');
     site.className = 'pin pin--site';
-    site.innerHTML = '<img src="assets/logo/mark-white.svg" alt="">ЖК Юсуф Бунёдкор';
+    site.innerHTML = '<img src="assets/logo/mark-small-gold.svg" alt="">ЖК Юсуф Бунёдкор';
     pinsEl.append(site); pins.push({ k: 'site', el: site });
     list.querySelectorAll('[data-poi]').forEach(btn => {
       const k = btn.dataset.poi;

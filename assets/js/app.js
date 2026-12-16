@@ -24,43 +24,43 @@
     brandSub: 'ЖК · г. Вахдат', menu: 'Меню', nGallery: 'Галерея', ovCta: 'Приходите в офис',
     addrShort: 'г. Вахдат, проспект Сомониён, возле школы №1',
     heroChip: 'г. Вахдат, проспект Сомониён', heroMeta: '16 этажей · 2 блока · 182 квартиры', day: 'День', night: 'Ночь',
-    aLabel: 'Проект', aTitle: 'Комфортная жизнь в центре Вахдата',
+    aLabel: 'Проект', aTitle: 'Комфортная жизнь <em>в центре Вахдата</em>',
     aText: 'ЖК «Юсуф Бунёдкор» находится в Вахдате на проспекте Сомониён, напротив Колледжа статистики. Рядом школа, детский сад, рынок и главные дороги города.',
     sFloors: 'этажей', sBlocks: 'блока', sFlats: 'квартиры', sLifts: 'лифта',
-    nLabel: 'Знакомство', nTitle: 'Что для вас важнее всего?',
+    nLabel: 'Знакомство', nTitle: 'Что для вас <em>важнее всего?</em>',
     need1: 'Для семейной жизни', need2: 'Для инвестиций', need3: 'Площадь и планировка', need4: 'Цена и условия оплаты',
     payQ: 'Способ оплаты', payFull: 'Полностью', payInst: 'Рассрочка', payNote: 'Ваш выбор учитывается в калькуляторе.',
-    lLabel: 'Расположение', lTitle: 'Всё необходимое рядом',
+    lLabel: 'Расположение', lTitle: 'Всё необходимое <em>рядом</em>',
     lText: 'На повседневные дела не нужно тратить лишнее время. Школа, детский сад и стадион в нескольких шагах.',
     pSchool: 'Школа №1', pLyceum: 'Гимназия-лицей «Балъами»', pKinder: 'Детский сад «Лола»', pBehind: 'за домом',
     pStadium: 'Стадион «Хайр»', pFront: 'напротив', pCollege: 'Колледж статистики', pCross: 'Перекрёсток Файзобод',
     pBazaar: 'Центральный рынок', pBank: 'Банки', pPharm: 'Аптека', mapHint: 'Потяните, чтобы повернуть',
     t1: 'Аптеки', t2: 'Больницы', t3: 'Банки', t4: 'Магазины', t5: 'Соборная мечеть', t6: 'Рынок',
-    iLabel: 'Инфраструктура', iTitle: 'Не просто квартира, а удобная среда для жизни',
+    iLabel: 'Инфраструктура', iTitle: 'Не просто квартира, а <em>удобная среда для жизни</em>',
     iText: 'Большую часть повседневных задач можно решить рядом с домом.',
     c1t: 'Торговый центр', c1d: 'На втором этаже, с эскалатором.', c2t: 'Магазины и услуги',
     c2d: 'Первый и второй этажи: одежда, обувь, парикмахерская, салон красоты.', c3t: 'Детская площадка',
     c3d: 'Закрытый двор, игровое оборудование, скамейки и качели.', c4t: 'Лифты и парковка',
     c4d: '4 лифта в двух подъездах. Подземная и наземная парковка.', f1: 'блока', f2: 'подъезда', f3: 'лифта', f4: 'парковка',
-    gLabel: 'Галерея', gTitle: 'Дом вблизи', gText: 'Реальные фото дома и офиса продаж, а также визуализации проекта.', floors34: 'Цену уточняйте в офисе продаж',
-    sLabel: 'Безопасность', sTitle: 'Безопасность и автономность',
+    gLabel: 'Галерея', gTitle: 'Дом <em>вблизи</em>', gText: 'Реальные фото дома и офиса продаж, а также визуализации проекта.', floors34: 'Цену уточняйте в офисе продаж',
+    sLabel: 'Безопасность', sTitle: 'Безопасность и <em>автономность</em>',
     sText: 'Комфорт должен сохраняться и в непредвиденных ситуациях.',
     z1: 'Камеры видеонаблюдения', z2: 'Система безопасности', z3: 'Солнечные панели', z4: 'Генератор', z5: 'Запас воды',
     z6: 'Городская вода и своя скважина', z7: 'трансформатора',
     z8: 'При отключении света работают отдельные лифты, освещение подъездов и водоснабжение.',
-    qLabel: 'Качество строительства', qTitle: 'Строительство с вниманием к деталям',
+    qLabel: 'Качество строительства', qTitle: 'Строительство с <em>вниманием к деталям</em>',
     q1: 'этажей', q2: 'рядов панорамных окон', q3: 'марка цемента', q4: 'квартиры всего',
     q5: 'Арматура по заявленным стандартам', q6: 'Лифты в обоих подъездах', q7: 'Техническую документацию можно посмотреть в офисе продаж', q8: 'Ход строительства',
-    fLabel: 'Квартиры', fTitle: 'Одно- и двухкомнатные квартиры', fText: 'Площадь квартир от 50 до 90 м². Двухкомнатную можно превратить в полноценную трёхкомнатную.',
+    fLabel: 'Квартиры', fTitle: 'Одно- и <em>двухкомнатные</em> квартиры', fText: 'Площадь квартир от 50 до 90 м². Двухкомнатную можно превратить в полноценную трёхкомнатную.',
     r1: '1-комнатная', r2: '2-комнатная', r3: '2 → 3 комнаты', upto: 'до', r3p: 'на основе двухкомнатной', from: 'от',
     r1a: 'Для одного человека или молодой пары', r1b: 'Подходит для инвестиций', r1c: 'Минимальный бюджет',
     r2a: 'Для молодых семей', r2b: 'Две отдельные комнаты', r2c: 'Панорамные окна',
     r3a: 'Превращаем двухкомнатную в полноценную трёхкомнатную', r3b: 'Даже с окном на кухне', r3c: 'Для больших семей', calcBtn: 'Рассчитать',
-    pLabel: 'Цены и условия', pTitle: 'Условия покупки', tm1: 'Первый взнос', tm2: 'Рассрочка', tm2v: '6 · 12 · 18 мес', tm3: 'Цена за 1 м²',
+    pLabel: 'Цены и условия', pTitle: 'Условия <em>покупки</em>', tm1: 'Первый взнос', tm2: 'Рассрочка', tm2v: '6 · 12 · 18 мес', tm3: 'Цена за 1 м²',
     floor: 'Этаж', minPre: 'Взнос от', mallShort: 'Торговый центр', cFloor: 'Этаж', cArea: 'Площадь', cPre: 'Первый взнос', cTerm: 'Рассрочка',
     m6: '6 мес', m12: '12 мес', m18: '18 мес', rTotal: 'Общая стоимость', rM2: '1 м²', rPre: 'Первый взнос', rMonth: 'В месяц',
     fine: 'Расчёт ориентировочный. Точную сумму определим в офисе продаж.',
-    ctLabel: 'Контакты', ctTitle: 'Приходите в офис продаж', ctText: 'Чтобы получить подробную информацию и выбрать квартиру.',
+    ctLabel: 'Контакты', ctTitle: 'Приходите <em>в офис продаж</em>', ctText: 'Чтобы получить подробную информацию и выбрать квартиру.',
     ftAddr: 'Адрес', ftPhone: 'Телефон', addr: 'г. Вахдат, проспект Сомониён, перекрёсток Файзобод, возле школы №1', ftNote: 'Изображения являются визуализацией'
   };
   const MARQUEE = {
@@ -85,8 +85,8 @@
       if (k === 'marquee') {
         const m = MARQUEE[l]; el.innerHTML = [...m, ...m, ...m, ...m].map(s => `<span>${s}</span>`).join(''); return;
       }
-      if (el.dataset.tg === undefined) el.dataset.tg = el.textContent;
-      el.textContent = l === 'ru' && RU[k] ? RU[k] : el.dataset.tg;
+      if (el.dataset.tg === undefined) el.dataset.tg = el.innerHTML;
+      el.innerHTML = l === 'ru' && RU[k] ? RU[k] : el.dataset.tg;
       if (el.classList.contains('split') || el.classList.contains('fill')) splitWords(el);
     });
     window.YBMap?.relabel();
@@ -99,8 +99,8 @@
   $$('[data-lang]').forEach(b => b.onclick = () => setLang(b.dataset.lang));
 
   function splitWords(el) {
-    const words = el.textContent.trim().split(/\s+/);
-    el.innerHTML = words.map(w => `<span class="w"><span class="wi">${w}</span></span>`).join(' ');
+    const words = [...el.childNodes].flatMap(n => n.textContent.split(/\s+/).filter(Boolean).map(w => [w, n.nodeName === 'EM']));
+    el.innerHTML = words.map(([w, em]) => `<span class="w${em ? ' is-em' : ''}"><span class="wi">${w}</span></span>`).join(' ');
   }
 
   /* ---------------- smooth scroll (desktop) ---------------- */
@@ -190,18 +190,6 @@
   $('#navLinks').addEventListener('mouseleave', () => moveInd(activeLink));
   addEventListener('resize', () => moveInd(activeLink));
 
-  /* ---------------- giant headline: fitted exactly to the content width ---------------- */
-  const giant = $('.giant');
-  function fitGiant() {
-    const box = giant.parentElement, cs = getComputedStyle(box);
-    const W = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-    giant.style.fontSize = '100px';
-    const stacked = getComputedStyle(giant).flexDirection === 'column';
-    const ws = $$('.giant__line>span', giant).map(el => el.getBoundingClientRect().width);
-    const fs = stacked ? 100 * W / Math.max(...ws) : 100 * W / (ws[0] + ws[1] + 18);
-    giant.style.fontSize = Math.min(fs * 0.99, stacked ? 170 : 400).toFixed(1) + 'px';
-  }
-
   /* ---------------- hero ---------------- */
   $('#dayNight').onclick = () => $('.hero').classList.toggle('is-day');
 
@@ -210,15 +198,13 @@
     const tl = gsap.timeline();
     tl.to('#loader', { autoAlpha: 0, duration: .6, ease: 'power2.out' })
       .from('.giant__line>span', { yPercent: 110, duration: 1.3, ease: 'expo.out', stagger: .08 }, .1)
-      .from('.hero__top>*', { y: 20, autoAlpha: 0, duration: .9, ease: 'expo.out', stagger: .06 }, .25)
-      .fromTo('#heroMedia', { clipPath: 'inset(14% 10% 0% 10% round 24px)' }, { clipPath: 'inset(0% 0% 0% 0% round 24px)', duration: 1.6, ease: 'expo.inOut' }, .2)
-      .from('.hero__img', { scale: 1.25, duration: 2, ease: 'expo.out' }, .3)
-      .from('.nav__in', { y: -30, autoAlpha: 0, duration: .9, ease: 'expo.out', clearProps: 'transform' }, .6)
-      .from('.hero__ui>*', { y: 20, autoAlpha: 0, duration: .8, ease: 'expo.out', stagger: .08 }, 1.1);
+      .from('.hero__c>:not(.giant)', { y: 24, autoAlpha: 0, duration: 1, ease: 'expo.out', stagger: .1 }, .35)
+      .from('.hero__img', { scale: 1.12, duration: 2.2, ease: 'expo.out' }, 0)
+      .from('.nav__in', { y: -30, autoAlpha: 0, duration: .9, ease: 'expo.out', clearProps: 'transform' }, .5);
   }
   if (!REDUCED) {
     gsap.to('.hero__img', { yPercent: 10, ease: 'none', scrollTrigger: { trigger: '#heroMedia', start: 'top top', end: 'bottom top', scrub: true } });
-    gsap.to('.giant', { yPercent: -30, autoAlpha: .2, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: '60% top', scrub: true } });
+    gsap.to('.hero__c', { yPercent: -14, opacity: .1, ease: 'none', scrollTrigger: { trigger: '.hero', start: '35% top', end: 'bottom top', scrub: true } });
   }
 
   /* ---------------- scroll reveals ---------------- */
@@ -370,7 +356,7 @@
       const hot = i === k;
       p.classList.toggle('plan--hot', hot);
       const btn = $('.btn', p);
-      btn.classList.toggle('btn--dark', hot); btn.classList.toggle('btn--line', !hot);
+      btn.classList.toggle('btn--accent', hot); btn.classList.toggle('btn--line', !hot);
     });
   }
 
@@ -416,12 +402,10 @@
   let saved = 'tg';
   try { saved = localStorage.getItem('yb-lang') || 'tg'; } catch (e) {}
   setLang(saved === 'ru' ? 'ru' : 'tg', true);
-  fitGiant();
   setupArc();
   setupText(false);
   setupReveals();
-  let rz; addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(fitGiant); });
-  document.fonts?.ready.then(() => { fitGiant(); ScrollTrigger.refresh(); });
+  document.fonts?.ready.then(() => ScrollTrigger.refresh());
 
   const heroImg = $('.hero__night');
   const ready = new Promise(r => { if (heroImg.complete) r(); else { heroImg.onload = heroImg.onerror = r; } });
