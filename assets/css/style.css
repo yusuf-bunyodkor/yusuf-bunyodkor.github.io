@@ -494,3 +494,8 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
 
 /* price list: old price struck through next to the new one */
 .fl__p s{margin-right:6px;font-weight:500;font-size:.85em;opacity:.5;text-decoration-thickness:1.5px}
+
+/* link to the real-estate catalog */
+.nav__cat{padding:0 10px;font-size:14px;font-weight:600;line-height:42px;transition:color .3s}
+.nav__cat:hover{color:var(--accent)}
+@media (max-width:760px){.nav__cat{display:none}}
