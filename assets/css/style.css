@@ -1,6 +1,6 @@
 /* ==========================================================
    ЖК «Юсуф Бунёдкор» — landing
-   One typeface (Montserrat), six text sizes, near-black + gold + ivory (same look as presentation/ and catalog/).
+   One typeface (Montserrat), six text sizes, near-black + gold + ivory (same look as presentation/).
    ========================================================== */
 :root{
   --bg:#0b0c0e;
@@ -115,9 +115,7 @@ body.ov-open .nav.is-hidden{translate:0 0}
 .lang{display:flex;padding:3px;border:1px solid var(--line-2);border-radius:99px}
 .lang button{height:36px;padding:0 11px;border-radius:99px;font-size:12px;font-weight:600;letter-spacing:.1em;color:var(--muted);transition:color .3s,background .3s}
 .lang button.is-on{background:var(--text);color:var(--ink)}
-.nav__cat,.nav__cta{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 20px;border-radius:99px;font-size:14px;font-weight:600;letter-spacing:.03em;white-space:nowrap;transition:background .3s,border-color .3s,color .3s}
-.nav__cat{border:1px solid var(--line-2)}
-.nav__cat:hover{border-color:var(--accent);color:var(--accent)}
+.nav__cta{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 20px;border-radius:99px;font-size:14px;font-weight:600;letter-spacing:.03em;white-space:nowrap;transition:background .3s,border-color .3s,color .3s}
 .nav__cta{background:var(--accent);color:var(--ink)}
 .nav__cta:hover{background:var(--text)}
 .nav__cta svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
@@ -486,6 +484,3 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
 
 /* price list: old price struck through next to the new one */
 .fl__p s{margin-right:6px;font-weight:500;font-size:.85em;opacity:.5;text-decoration-thickness:1.5px}
-
-/* link to the real-estate catalog */
-@media (max-width:760px){.nav__cat{display:none}}
