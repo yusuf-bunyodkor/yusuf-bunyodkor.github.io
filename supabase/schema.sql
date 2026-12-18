@@ -28,6 +28,8 @@ create table if not exists public.profiles (
   seller_note   text check (char_length(seller_note) <= 500),
   created_at    timestamptz not null default now()
 );
+-- профиль у каждого, кто уже зарегистрирован (на случай, если кто-то пришёл до появления триггера)
+insert into public.profiles(id) select id from auth.users on conflict do nothing;
 
 -- ---------- заявки на доступ продавца ----------
 create table if not exists public.seller_requests (
@@ -49,7 +51,9 @@ create table if not exists public.listings (
   kind         text not null check (kind in ('apartment','house','commercial','land','garage')),
   title        text not null check (char_length(title) between 5 and 90),
   description  text not null check (char_length(description) between 20 and 4000),
-  city         text not null check (char_length(city) between 2 and 60),
+  title_ru     text check (char_length(title_ru) between 5 and 90),             -- русская версия автотекста
+  description_ru text check (char_length(description_ru) between 20 and 4000),
+  city        text not null check (char_length(city) between 2 and 60),
   address      text check (char_length(address) <= 160),
   price        numeric(14,2) not null check (price > 0),
   currency     text not null check (currency in ('TJS','USD')),
@@ -59,10 +63,10 @@ create table if not exists public.listings (
   floor        smallint check (floor between -3 and 200),
   floors_total smallint check (floors_total between 1 and 200),
   condition    text check (condition in ('new','renovated','normal','shell')),
-  photos       text[] not null check (cardinality(photos) between 1 and 30),
+  photos       text[] not null constraint photos_count check (cardinality(photos) between 1 and 20),
   status       text not null default 'active' check (status in ('active','archived','blocked')),
   price_tjs    numeric(16,2) not null default 0,
-  search       text generated always as (title || ' ' || description || ' ' || city || ' ' || coalesce(address,'')) stored,
+  search       text generated always as (translate(lower(title || ' ' || coalesce(title_ru,'') || ' ' || description || ' ' || coalesce(description_ru,'') || ' ' || city || ' ' || coalesce(address,'')), 'ҳҷӣӯқғё', 'хчиукге')) stored,
   created_at   timestamptz not null default now(),
   updated_at   timestamptz not null default now(),
   constraint rent_has_period check ((deal = 'rent') = (price_period is not null)),
@@ -74,6 +78,36 @@ alter table public.listings drop constraint if exists known_features;
 alter table public.listings add constraint known_features check (cardinality(features) <= 40 and features <@ array[
   'balcony','lift','parking','security','furniture','appliances','heating','ac','internet','hotwater','gas','water','power','bath2','view','yard','garden','entrance','showcase','road','fence',
   'school','kinder','market','clinic','park','transport','docs','installment','bargain','exchange','longterm','family']);
+
+-- обновление базы, созданной прошлой версией файла (на новой базе ничего не меняет)
+alter table public.listings add column if not exists title_ru text check (char_length(title_ru) between 5 and 90);
+alter table public.listings add column if not exists description_ru text check (char_length(description_ru) between 20 and 4000);
+drop view if exists public.catalog;   -- зависит от поля search; создаётся заново ниже
+do $$
+declare c record;
+begin
+  -- поиск: русский текст + без учёта регистра и таджикских букв (ҳ=х, ҷ=ч, ӣ=и, ӯ=у, қ=к, ғ=г, ё=е)
+  if not exists (select 1 from pg_attribute a join pg_attrdef d on d.adrelid = a.attrelid and d.adnum = a.attnum
+                 where a.attrelid = 'public.listings'::regclass and a.attname = 'search'
+                   and pg_get_expr(d.adbin, d.adrelid) like '%title_ru%') then
+    alter table public.listings drop column if exists search;
+    alter table public.listings add column search text generated always as (translate(lower(title || ' ' || coalesce(title_ru,'') || ' ' || description || ' ' || coalesce(description_ru,'') || ' ' || city || ' ' || coalesce(address,'')), 'ҳҷӣӯқғё', 'хчиукге')) stored;
+  end if;
+  -- фото: не больше 20 на объект (старое правило без имени заменяется на photos_count)
+  for c in select conname from pg_constraint
+           where conrelid = 'public.listings'::regclass and contype = 'c' and conname <> 'photos_count'
+             and pg_get_constraintdef(oid) like '%cardinality(photos)%' loop
+    execute format('alter table public.listings drop constraint %I', c.conname);
+  end loop;
+  if not exists (select 1 from pg_constraint where conrelid = 'public.listings'::regclass and conname = 'photos_count') then
+    -- not valid: старые объекты с 21–30 фото не ломаются, правило действует для новых записей и правок
+    alter table public.listings add constraint photos_count check (cardinality(photos) between 1 and 20) not valid;
+    begin
+      alter table public.listings validate constraint photos_count;
+    exception when check_violation then null;
+    end;
+  end if;
+end $$;
 create index if not exists listings_feed   on public.listings(status, created_at desc);
 create index if not exists listings_seller on public.listings(seller_id);
 
@@ -91,6 +125,13 @@ create or replace function public.can_sell() returns boolean
 language sql stable security definer set search_path = '' as $$
   select exists (select 1 from public.profiles p
                  where p.id = auth.uid() and p.seller_status = 'approved' and p.phone is not null)
+$$;
+
+-- Не больше 800 файлов фото у одного продавца (вместе с уменьшенными копиями).
+create or replace function public.photo_room() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select count(*) < 800 from storage.objects o
+  where o.bucket_id = 'listings' and left(o.name, 37) = auth.uid()::text || '/'
 $$;
 
 -- Курс для сравнения цен в разных валютах (меняется здесь, в одном месте).
@@ -126,11 +167,20 @@ begin
     if new.status is distinct from old.status and 'blocked' in (new.status, old.status) and not public.is_admin() then
       raise exception 'only_admin_can_block';
     end if;
-  elsif new.status = 'blocked' then
-    raise exception 'only_admin_can_block';
+  else
+    if new.status = 'blocked' then raise exception 'only_admin_can_block'; end if;
+    if not public.is_admin() then           -- защита от спама: не больше 50 объектов и 10 в сутки
+      if (select count(*) from public.listings where seller_id = new.seller_id) >= 50 then
+        raise exception 'too_many_listings';
+      end if;
+      if (select count(*) from public.listings where seller_id = new.seller_id and created_at > now() - interval '24 hours') >= 10 then
+        raise exception 'too_fast';
+      end if;
+    end if;
   end if;
   foreach p in array new.photos loop        -- фото только из папки этого продавца
-    if p !~ ('^' || new.seller_id::text || '/[A-Za-z0-9_-]+\.(webp|jpg|jpeg|png)$') then
+    if tg_op = 'UPDATE' and p = any(old.photos) then continue; end if;   -- уже проверенные не трогаем
+    if p !~ ('^' || new.seller_id::text || '/[A-Za-z0-9_-]+\.(webp|jpg|jpeg)$') then
       raise exception 'bad_photo_path';
     end if;
   end loop;
@@ -140,6 +190,19 @@ begin
 end $$;
 drop trigger if exists listing_guard on public.listings;
 create trigger listing_guard before insert or update on public.listings for each row execute function private.listing_guard();
+
+-- Одобренный продавец не может стереть телефон: по нему покупатели звонят.
+-- (Админ при этом может забанить или отклонить такого продавца.)
+create or replace function private.profile_guard() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  if old.seller_status = 'approved' and new.seller_status = 'approved' and new.phone is null then
+    raise exception 'phone_required';
+  end if;
+  return new;
+end $$;
+drop trigger if exists profile_guard on public.profiles;
+create trigger profile_guard before update on public.profiles for each row execute function private.profile_guard();
 
 -- ---------- действия ----------
 create or replace function public.request_seller(p_city text, p_about text) returns void
@@ -181,13 +244,19 @@ begin
 
   select email into mail from auth.users where id = p_user;
   select value into site from private.settings where key = 'site_url';
+  -- письмо на двух языках: сначала по-русски, потом по-таджикски
   perform private.notify(mail,
-    case p_status when 'approved' then 'Доступ продавца открыт' when 'rejected' then 'Заявка продавца отклонена' else 'Доступ продавца закрыт' end,
+    case p_status when 'approved' then 'Доступ продавца открыт / Дастрасии фурӯшанда кушода шуд'
+                  when 'rejected' then 'Заявка продавца отклонена / Дархост рад шуд'
+                  else 'Доступ продавца закрыт / Дастрасӣ баста шуд' end,
     case p_status
-      when 'approved' then E'Здравствуйте! Ваша заявка одобрена, теперь вы можете публиковать недвижимость.\n\nДобавить объект: ' || coalesce(site, '') || '#/new'
-      when 'rejected' then 'Здравствуйте! К сожалению, заявка на доступ продавца отклонена.'
-      else 'Здравствуйте! Доступ продавца закрыт, ваши объекты скрыты из каталога.' end
-    || coalesce(E'\n\nПричина: ' || nullif(btrim(p_note), ''), ''));
+      when 'approved' then E'Здравствуйте! Ваша заявка одобрена, теперь вы можете публиковать недвижимость.\n\nДобавить объект: ' || coalesce(site, '') || E'#/new\n\n'
+        || E'Салом! Дархости шумо тасдиқ шуд, акнун метавонед амволи ғайриманқул нашр кунед.\n\nИлова кардани объект: ' || coalesce(site, '') || '#/new'
+      when 'rejected' then E'Здравствуйте! К сожалению, заявка на доступ продавца отклонена.\n\n'
+        || 'Салом! Мутаассифона, дархости шумо барои дастрасии фурӯшанда рад шуд.'
+      else E'Здравствуйте! Доступ продавца закрыт, ваши объекты скрыты из каталога.\n\n'
+        || 'Салом! Дастрасии фурӯшанда баста шуд, объектҳои шумо аз каталог пинҳон карда шуданд.' end
+    || coalesce(E'\n\nПричина / Сабаб: ' || nullif(btrim(p_note), ''), ''));
 end $$;
 
 create or replace function public.admin_people() returns table (
@@ -207,17 +276,21 @@ end $$;
 
 -- ---------- каталог для всех ----------
 -- Номера здесь нет: он открывается только внутри объекта (get_listing).
-create or replace view public.catalog as
-  select l.id, l.deal, l.kind, l.title, l.description, l.city, l.address, l.price, l.currency, l.price_period, l.price_tjs,
-         l.rooms, l.area, l.floor, l.floors_total, l.condition, l.photos, l.search, l.created_at, p.full_name as seller_name
+-- Объект без телефона продавца не показывается: покупателю некуда звонить.
+drop view if exists public.catalog;
+create view public.catalog as
+  select l.id, l.deal, l.kind, l.title, l.description, l.title_ru, l.description_ru, l.city, l.address,
+         l.price, l.currency, l.price_period, l.price_tjs, l.rooms, l.area, l.floor, l.floors_total, l.condition,
+         l.photos, l.search, l.created_at, l.updated_at, p.full_name as seller_name
   from public.listings l join public.profiles p on p.id = l.seller_id
-  where l.status = 'active' and p.seller_status = 'approved';
+  where l.status = 'active' and p.seller_status = 'approved' and p.phone is not null;
 
 create or replace function public.get_listing(p_id uuid) returns jsonb
 language sql stable security definer set search_path = '' as $$
   select to_jsonb(l) - 'search' - 'price_tjs' || jsonb_build_object('seller_name', p.full_name, 'seller_phone', p.phone)
   from public.listings l join public.profiles p on p.id = l.seller_id
-  where l.id = p_id and ((l.status = 'active' and p.seller_status = 'approved') or l.seller_id = auth.uid() or public.is_admin())
+  where l.id = p_id and ((l.status = 'active' and p.seller_status = 'approved' and p.phone is not null)
+                         or l.seller_id = auth.uid() or public.is_admin())
 $$;
 
 -- ---------- права ----------
@@ -229,8 +302,8 @@ revoke all on public.profiles, public.seller_requests, public.listings, public.c
 grant select on public.catalog to anon, authenticated;
 grant select on public.profiles, public.listings to authenticated;
 grant update (full_name, phone) on public.profiles to authenticated;
-grant insert (deal, kind, title, description, city, address, price, currency, price_period, rooms, area, floor, floors_total, condition, photos, features, status) on public.listings to authenticated;
-grant update (deal, kind, title, description, city, address, price, currency, price_period, rooms, area, floor, floors_total, condition, photos, features, status) on public.listings to authenticated;
+grant insert (deal, kind, title, description, title_ru, description_ru, city, address, price, currency, price_period, rooms, area, floor, floors_total, condition, photos, features, status) on public.listings to authenticated;
+grant update (deal, kind, title, description, title_ru, description_ru, city, address, price, currency, price_period, rooms, area, floor, floors_total, condition, photos, features, status) on public.listings to authenticated;
 grant delete on public.listings to authenticated;
 
 drop policy if exists own_profile_read on public.profiles;
@@ -252,15 +325,18 @@ create policy listing_delete on public.listings for delete to authenticated usin
 revoke execute on function public.request_seller(text,text), public.admin_set_seller(uuid,text,text), public.admin_people() from public, anon;
 grant  execute on function public.request_seller(text,text), public.admin_set_seller(uuid,text,text), public.admin_people() to authenticated;
 grant  execute on function public.get_listing(uuid), public.usd_rate(), public.is_admin(), public.can_sell() to anon, authenticated;
+revoke execute on function public.photo_room() from public, anon;
+grant  execute on function public.photo_room() to authenticated;
 
 -- ---------- хранилище фото ----------
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('listings', 'listings', true, 5242880, array['image/webp','image/jpeg','image/png'])
+values ('listings', 'listings', true, 1572864, array['image/webp','image/jpeg'])   -- до 1,5 МБ, только webp и jpeg
 on conflict (id) do update set public = excluded.public, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
 
 drop policy if exists listing_photos_add on storage.objects;
 create policy listing_photos_add on storage.objects for insert to authenticated
-  with check (bucket_id = 'listings' and (storage.foldername(name))[1] = (select auth.uid())::text and (select public.can_sell()));
+  with check (bucket_id = 'listings' and (storage.foldername(name))[1] = (select auth.uid())::text
+              and (select public.can_sell()) and (select public.photo_room()));
 drop policy if exists listing_photos_read on storage.objects;
 create policy listing_photos_read on storage.objects for select to authenticated
   using (bucket_id = 'listings' and ((storage.foldername(name))[1] = (select auth.uid())::text or (select public.is_admin())));

@@ -1,10 +1,14 @@
 // Работа с Supabase. Демо-режим (demo.js) реализует тот же набор функций.
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
+import { plain } from './i18n.js?v=3';
 
 const PAGE = location.origin + location.pathname;
 const BUCKET = 'listings';
 const thumbOf = p => p.replace(/\.(\w+)$/, '_s.$1');
 const must = ({ data, error }) => { if (error) throw error; return data; };
+// в каталог берём только нужные поля (без search) — меньше трафика
+const COLS = 'id,deal,kind,title,title_ru,description,description_ru,city,address,price,currency,price_period,rooms,area,floor,floors_total,condition,photos,created_at,updated_at';
+const pause = ms => new Promise(r => setTimeout(r, ms));
 
 export function createApi() {
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { flowType: 'pkce' } });
@@ -27,15 +31,18 @@ export function createApi() {
     // cb(user, event) — вызывается при входе, выходе и переходе по ссылке сброса пароля
     async start(cb) {
       const { data: { session } } = await sb.auth.getSession();
-      let current = session?.user.id ?? null;
+      // профиль иногда не успевает прочитаться (сеть) — пробуем ещё раз
+      const tryLoad = s => loadUser(s).catch(() => pause(800).then(() => loadUser(s))).catch(() => null);
+      const first = await tryLoad(session);
+      // «текущий» запоминаем только после успешной загрузки, иначе следующий SIGNED_IN не пропускаем
+      let current = first ? session.user.id : null;
       sb.auth.onAuthStateChange((event, s) => {
         const id = s?.user.id ?? null;
         // SIGNED_IN приходит и при возврате на вкладку — лишний раз страницу не трогаем
         if (id === current && event !== 'PASSWORD_RECOVERY') return;
-        current = id;
-        setTimeout(async () => cb(await loadUser(s).catch(() => null), event));
+        setTimeout(async () => { const u = await tryLoad(s); current = u ? id : null; cb(u, event); });
       });
-      return loadUser(session).catch(() => null);
+      return first;
     },
     reloadUser: async () => loadUser((await sb.auth.getSession()).data.session),
 
@@ -51,8 +58,8 @@ export function createApi() {
     setPassword: async password => must(await sb.auth.updateUser({ password })),
     async saveProfile(id, { name, phone }) { must(await sb.from('profiles').update({ full_name: name, phone }).eq('id', id)); },
 
-    async search(f, offset = 0) {
-      let q = sb.from('catalog').select('*', { count: 'exact' });
+    async search(f, offset = 0, limit = 24) {
+      let q = sb.from('catalog').select(COLS, { count: 'exact' });
       if (f.deal) q = q.eq('deal', f.deal);
       if (f.kind) q = q.eq('kind', f.kind);
       if (f.city) q = q.eq('city', f.city);
@@ -69,14 +76,15 @@ export function createApi() {
         if (f.priceMin) q = q.gte('price_tjs', f.priceMin * k);
         if (f.priceMax) q = q.lte('price_tjs', f.priceMax * k);
       }
-      for (const w of (f.q || '').split(/\s+/).filter(Boolean).slice(0, 6)) q = q.ilike('search', `%${w.replace(/[\\%_]/g, '\\$&')}%`);
+      // в базе search хранится строчными и без таджикских букв — запрос приводим так же
+      for (const w of plain(f.q).split(/\s+/).filter(Boolean).slice(0, 6)) q = q.ilike('search', `%${w.replace(/[\\%_]/g, '\\$&')}%`);
       const [col, asc] = { cheap: ['price_tjs', true], costly: ['price_tjs', false], area: ['area', false] }[f.sort] || ['created_at', false];
-      const { data, error, count } = await q.order(col, { ascending: asc }).order('id').range(offset, offset + 23);
+      const { data, error, count } = await q.order(col, { ascending: asc }).order('id').range(offset, offset + limit - 1);
       if (error) throw error;
       return { rows: data, total: count };
     },
     get: async id => must(await sb.rpc('get_listing', { p_id: id })),
-    mine: async uid => must(await sb.from('listings').select('*').eq('seller_id', uid).order('created_at', { ascending: false })),
+    mine: async uid => must(await sb.from('listings').select(COLS + ',seller_id,status,features').eq('seller_id', uid).order('created_at', { ascending: false })),
 
     photo: p => pub(p),
     thumb: p => pub(thumbOf(p)),
@@ -84,7 +92,8 @@ export function createApi() {
       const path = `${uid}/${crypto.randomUUID()}.${ext}`;
       const opt = { contentType: full.type, cacheControl: '31536000' };
       must(await sb.storage.from(BUCKET).upload(path, full, opt));
-      must(await sb.storage.from(BUCKET).upload(thumbOf(path), small, opt));
+      // без миниатюры большое фото не нужно: убираем его, чтобы не копились лишние файлы
+      try { must(await sb.storage.from(BUCKET).upload(thumbOf(path), small, opt)); } catch (e) { await sb.storage.from(BUCKET).remove([path]).catch(() => {}); throw e; }
       return path;
     },
     async dropPhotos(paths) { if (paths.length) await sb.storage.from(BUCKET).remove(paths.flatMap(p => [p, thumbOf(p)])); },
@@ -101,6 +110,6 @@ export function createApi() {
     requestSeller: async (city, about) => must(await sb.rpc('request_seller', { p_city: city, p_about: about })),
     people: async () => must(await sb.rpc('admin_people')),
     setSeller: async (id, status, note) => must(await sb.rpc('admin_set_seller', { p_user: id, p_status: status, p_note: note || null })),
-    allListings: async () => must(await sb.from('listings').select('*').order('created_at', { ascending: false }).limit(200)),
+    allListings: async (offset = 0, n = 50) => must(await sb.from('listings').select(COLS + ',seller_id,status').order('created_at', { ascending: false }).order('id').range(offset, offset + n - 1)),
   };
 }
